@@ -1,314 +1,127 @@
 # NASA Space Biology Knowledge Engine
 
-A modern, responsive search engine for NASA space biology research articles with advanced filtering capabilities and Firebase Realtime Database integration.
+A searchable web interface for NASA space biology research, paired with a Llama 3 8B LoRA adapter fine-tuned on space biology abstracts. Built by team **310.inc** for the NASA Space Apps Challenge [TODO: confirm year and challenge title, e.g. "Build a Space Biology Knowledge Engine" (2025)].
 
-## Live Demo
-(Space Bio Explorer) [https://310-space-apps.vercel.app/]
+**Live demo:** https://310-space-apps.vercel.app/
+**Model (Hugging Face):** https://huggingface.co/kaangul/space-apps-challenge-1000
 
-## AI Model
-(Space Bio AI Model) [https://huggingface.co/Gka60/space-apps-challenge-1000]
+![Screenshot](public/space-header.jpg) <!-- [TODO: replace with a real screenshot of the search page] -->
+
+## Why
+
+NASA's space biology research (plants, bone and muscle loss, radiation, immunology, microbiology and more) is spread across many papers and is hard to browse by topic. This project puts them behind one search box with topic, author and year filters, and explores whether a small fine-tuned language model can help researchers summarise and navigate the literature.
 
 ## Features
 
-- **NASA-style Design**: Clean, minimalist interface with stunning space-themed header featuring astronaut and Earth imagery
-- **Firebase Integration**: Real-time data synchronization with Firebase Realtime Database
-- **Smart Search**: Search through article titles and abstracts from live database
-- **Advanced Filtering System**: 
-  - Category/Topic filtering
-  - Author filtering  
-  - Year range filtering with slider
-  - Active filter display with individual clear options
-- **Rich Article Cards**: Display titles, abstracts, graphical abstracts, authors, years, categories, and similar articles
-- **Responsive Design**: Works seamlessly on desktop and mobile devices
-- **Loading Animations**: Smooth loading states during search and data fetching
-- **Error Handling**: Comprehensive error handling with retry functionality
-- **Visual Effects**: 
-  - Space-themed header with parallax effect
-  - Floating search bar with glassmorphism
-  - Fade-in animations and pulse effects
-- **Filter Management**: Clear all filters or remove individual filters
+- Full-text search over article titles and abstracts
+- Filters for category, author and publication year (range slider), with active-filter badges and "clear all"
+- Article cards with abstract, graphical abstract, link to the source and similar articles
+- Articles served from Firebase Realtime Database through a Next.js API route (`/api/articles`)
+- Responsive, space-themed UI built with Tailwind CSS and shadcn/ui
+- Fine-tuning corpus (`llama_fine_tuning_data.txt`, ~1.4 MB of research abstracts) prepared for a LoRA adapter on Meta-Llama-3-8B, trained with Unsloth
 
-## Firebase Integration
+## My role
 
-### Database Configuration
-- **Database URL**: `https://<your-firebase-project-name>default-rtdb.firebaseio.com/`
-- **API Key**: `AIzaS***************************`
-- **Real-time Data**: Articles are fetched from Firebase Realtime Database
-- **API Endpoint**: `/api/articles` handles server-side data fetching
+[TODO: describe what you personally built (UI, data pipeline, fine-tuning, deployment) and who else was on the team]
 
-### Data Structure
-The Firebase database expects articles with the following structure:
-```json
-{
-  "articles": {
-    "article_id_1": {
-      "title": "Article Title",
-      "abstract": "Article abstract content",
-      "link": "https://example.com/article",
-      "graphical_abstract_url": "https://example.com/image.jpg",
-      "similar_articles": "url1,url2,url3",
-      "year": 2023,
-      "category": "Plant Biology",
-      "author": "Dr. Name"
-    }
-  }
-}
-```
+## Tech stack
 
-## Project Structure
+| Area | Tools |
+|---|---|
+| Web app | Next.js 15 (App Router), React 19, TypeScript |
+| UI | Tailwind CSS, shadcn/ui, Lucide icons, Framer Motion |
+| Data | Firebase Realtime Database |
+| Server | Custom Node server (`server.ts`) with Socket.IO |
+| Model | Meta-Llama-3-8B + LoRA adapter, trained with Unsloth |
+| Hosting | Vercel, Hugging Face Hub |
+
+## Repository layout
 
 ```
-src/
-├── app/
-│   ├── page.tsx              # Main application component with Firebase integration
-│   ├── layout.tsx            # Root layout
-│   ├── globals.css           # Global styles and animations
-│   └── api/
-│       └── articles/
-│           └── route.ts      # API route for Firebase data fetching
-├── components/
-│   └── ui/                   # shadcn/ui components
-├── lib/
-│   ├── firebase.ts           # Firebase configuration and setup
-│   └── utils.ts              # Utility functions
-└── hooks/
-    └── use-toast.ts          # Toast notifications
+.
+├── server.ts                  # Custom Next.js + Socket.IO server (port 3000)
+├── scripts/seed-firebase.js   # Seeds Firebase with sample articles
+├── sample-data.csv            # Example article rows
+├── llama_fine_tuning_data.txt # Corpus used for the LoRA fine-tune
+├── examples/websocket/        # Socket.IO example page
+├── public/                    # Header, category and article images
+├── test-search.js             # Smoke test for /api/articles search
+└── test-filters.js            # Smoke test for /api/articles filters
 ```
 
-## API Endpoints
+> [TODO] The `src/` folder (pages, API route, components, Firebase client) is not in this repository yet. Upload it so the project can be built from source.
 
-### GET /api/articles
-Fetches articles from Firebase Realtime Database with optional filtering.
+## Getting started
 
-**Query Parameters:**
-- `search`: Search term for title and abstract
-- `category`: Filter by category
-- `author`: Filter by author
-- `yearMin`: Minimum year filter
-- `yearMax`: Maximum year filter
+Requirements: Node.js 20+ and a Firebase project with Realtime Database enabled.
 
-**Response:**
-```json
-{
-  "articles": [...],
-  "total": 10,
-  "message": "Articles fetched successfully"
-}
+```bash
+git clone https://github.com/kaan-gul/space-bio-explorer.git
+cd space-bio-explorer
+npm install
+npm run dev          # starts server.ts on http://localhost:3000
 ```
 
-## Getting Started
+Firebase settings: [TODO: document the environment variables the app reads, and move the config out of `scripts/seed-firebase.js`]
 
-1. The application is already running on `http://localhost:3000`
-2. Articles are automatically loaded from Firebase on page load
-3. Try searching for terms like:
-   - "plant growth"
-   - "muscle atrophy"
-   - "radiation exposure"
-   - "bone density"
-   - "photosynthesis"
+Seed the database with sample articles:
 
-4. Use the filtering system:
-   - Click "Show Filters" to display filtering options
-   - Select a category to filter by research topic
-   - Choose an author to see their publications
-   - Use the year range slider to filter by publication date
-   - Combine multiple filters for precise results
-   - Click "Clear All" to reset all filters
+```bash
+node scripts/seed-firebase.js
+```
 
-## Data Loading
+With the dev server running, check the API:
 
-### Initial Load
-- Articles are fetched from Firebase when the app loads
-- Loading skeleton is shown during data fetching
-- Error handling with retry functionality if Firebase connection fails
+```bash
+node test-search.js
+node test-filters.js
+```
 
-### Real-time Updates
-- The app can be extended to listen for real-time Firebase updates
-- Current implementation fetches data on load and search
+## API
 
-### Error Handling
-- Comprehensive error handling for Firebase connection issues
-- User-friendly error messages with retry options
-- Graceful fallback to empty state if database is unavailable
+`GET /api/articles`
 
-## Data Format
+| Query parameter | Meaning |
+|---|---|
+| `search` | Text to match in title and abstract (case-insensitive) |
+| `category` | Research category |
+| `author` | Author name |
+| `yearMin`, `yearMax` | Publication year range |
 
-The application expects data with the following fields:
-
-- `title`: Article title
-- `link`: URL to the full article
-- `abstract`: Article abstract/description
-- `graphical_abstract_url`: URL to graphical abstract image (optional)
-- `similar_articles`: Comma-separated URLs to similar articles (optional)
-- `year`: Publication year (optional)
-- `category`: Research category/topic (optional)
-- `author`: Author name (optional)
-
-### Sample Data Row
+Response:
 
 ```json
-{
-  "title": "Spaceflight Affects Plant Growth",
-  "link": "https://example.com/article",
-  "abstract": "This study examines plant growth in microgravity...",
-  "graphical_abstract_url": "https://example.com/image.jpg",
-  "similar_articles": "https://example.com/similar1,https://example.com/similar2",
-  "year": 2023,
-  "category": "Plant Biology",
-  "author": "Dr. Sarah Johnson"
-}
+{ "articles": [ ... ], "total": 10, "message": "Articles fetched successfully" }
 ```
 
-## Filtering System
+## Data format
 
-### Available Filters
+Each article in Firebase (`/articles/<id>`) or in `sample-data.csv` has these fields:
 
-1. **Search Bar**: Full-text search in titles and abstracts
-2. **Category Filter**: Filter by research categories (Plant Biology, Human Physiology, etc.)
-3. **Author Filter**: Filter by specific authors
-4. **Year Range Filter**: Slider to filter articles by publication year
+| Field | Required | Description |
+|---|---|---|
+| `title` | yes | Article title |
+| `abstract` | yes | Abstract text |
+| `link` | yes | URL of the full article |
+| `graphical_abstract_url` | no | Image URL |
+| `similar_articles` | no | Comma-separated URLs |
+| `year` | no | Publication year |
+| `category` | no | Research topic |
+| `author` | no | Author name |
 
-### Filter Features
+## Using the model
 
-- **Toggle Panel**: Show/hide filter panel to save screen space
-- **Active Filter Indicators**: Visual badges showing active filters
-- **Individual Filter Clear**: Remove specific filters without clearing others
-- **Clear All**: Reset all filters at once
-- **Real-time Results**: See filtered results count as you adjust filters
-- **Responsive Layout**: Filters adapt to mobile and desktop screens
+The adapter is published at [kaangul/space-apps-challenge-1000](https://huggingface.co/kaangul/space-apps-challenge-1000) and needs the Meta-Llama-3-8B base model.
 
-### Filter Categories Available
+[TODO: add a short loading/inference example, the training settings (epochs, LoRA rank, prompt format) and what the model is used for in the app]
 
-- Plant Biology
-- Human Physiology  
-- Radiation Biology
-- Immunology
-- Microbiology
-- Biochemistry
-- Neuroscience
+## Roadmap
 
-## Search Functionality
-
-- Searches through both title and abstract fields
-- Case-insensitive matching
-- Real-time search results
-- Loading states during search
-- "No results" handling with helpful suggestions
-
-## Design System
-
-- **Colors**: 
-  - Primary: #005288 (NASA blue)
-  - Background: White with space-themed header
-  - Text: Gray scale with white text on header
-- **Typography**: Clean, readable fonts with responsive sizing
-- **Components**: shadcn/ui component library
-- **Responsive**: Mobile-first design approach
-- **Visual Effects**:
-  - Glassmorphism search bar
-  - Animated fade-in effects
-  - Pulse animations
-  - Backdrop blur effects
-  - Gradient overlays
-
-### Header Design
-
-- **Background**: High-quality space image with astronaut and Earth
-- **Overlay**: Gradient overlay for text readability
-- **Content**: Large title, subtitle, and feature badges
-- **Animation**: Fade-in effect on load
-- **Badges**: Glassmorphism style with backdrop blur
-
-## Key Components
-
-### Search Bar
-- Centered layout with glow animation
-- Keyboard support (Enter to search)
-- Loading state indicator
-- Placeholder text with examples
-
-### Article Cards
-- Title with NASA blue color
-- Abstract text (truncated to 300 characters)
-- Graphical abstract thumbnail (when available)
-- "Read More" button linking to original article
-- Similar articles section with clickable links
-
-### Loading States
-- Skeleton cards during search
-- Spinning indicator in search button
-- Smooth transitions and animations
-
-## Getting Started
-
-1. The application is already running on `http://localhost:3000`
-2. Try searching for terms like:
-   - "plant growth"
-   - "muscle atrophy"
-   - "radiation exposure"
-   - "bone density"
-   - "photosynthesis"
-
-3. Use the filtering system:
-   - Click "Show Filters" to display filtering options
-   - Select a category to filter by research topic
-   - Choose an author to see their publications
-   - Use the year range slider to filter by publication date
-   - Combine multiple filters for precise results
-   - Click "Clear All" to reset all filters
-
-## Usage Examples
-
-### Example 1: Basic Search
-1. Type "plant" in the search bar
-2. Press Enter or click the search button
-3. View all plant-related research articles
-
-### Example 2: Category Filtering
-1. Click "Show Filters"
-2. Select "Human Physiology" from the category dropdown
-3. Click search to see all human physiology articles
-
-### Example 3: Combined Filtering
-1. Search for "radiation"
-2. Select "Radiation Biology" category
-3. Set year range to 2022-2024
-4. See recent radiation biology research
-
-### Example 4: Author Search
-1. Click "Show Filters"
-2. Select "Dr. Sarah Johnson" from author dropdown
-3. View all publications by this author
-
-## Future Enhancements
-
-- CSV file upload functionality
+- Add the missing `src/` code
+- Connect the fine-tuned model to the search UI (summaries or Q&A over results)
 - Pagination for large result sets
-- Advanced filtering (by year, topic, etc.)
-- Analytics dashboard
-- Export functionality
-- Bookmarking system
-- Advanced search operators
+- Load the full NASA dataset instead of sample rows [TODO: name the source dataset]
 
-## Technology Stack
+## License
 
-- **Framework**: Next.js 15 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **UI Components**: shadcn/ui
-- **Icons**: Lucide React
-- **Data Handling**: Custom CSV parser
-
-## Sample Data
-
-The application includes sample NASA space biology research articles covering:
-- Plant biology in space
-- Human physiology changes
-- Radiation effects
-- Bone and muscle atrophy
-- Immune system changes
-- Microbiome adaptation
-- Cardiovascular adaptation
-- Neurovestibular changes
-
-This provides a realistic demonstration of the search functionality with actual space biology research topics.....
+[TODO: choose a license, e.g. MIT]
